@@ -161,7 +161,7 @@ describe('household operations', () => {
         const user = userEvent.setup()
         const service = serviceMock()
         const onCategoriesChanged = vi.fn()
-        const savedCategories = [...categories]
+        const savedCategories = categories.map(category => ({ ...category }))
         vi.mocked(service.listCategories).mockImplementation(async () =>
             savedCategories.filter(category => category.is_active),
         )
@@ -195,6 +195,7 @@ describe('household operations', () => {
             expect.arrayContaining([expect.objectContaining({ id: 'created', label: 'Feira livre' })]),
         ))
 
+        await user.selectOptions(screen.getByLabelText('Mesclar categoria'), 'created')
         await user.click(screen.getByRole('button', { name: 'Mesclar' }))
         await waitFor(() => expect(onCategoriesChanged).toHaveBeenLastCalledWith(
             expect.not.arrayContaining([expect.objectContaining({ id: 'created' })]),
@@ -206,9 +207,11 @@ describe('household operations', () => {
         const service = serviceMock()
         render(<WorkspaceTools service={service} />)
         await user.click(screen.getByRole('tab', { name: 'Categorias' }))
+        await screen.findAllByRole('option', { name: 'Refeições' })
         await user.type(screen.getByLabelText('Novo nome'), 'Refeições e lanches')
         await user.click(screen.getByRole('button', { name: 'Renomear' }))
         await waitFor(() => expect(service.renameCategory).toHaveBeenCalledWith('custom', 'Refeições e lanches'))
+        await user.selectOptions(screen.getByLabelText('Destino ativo'), 'market')
         await user.click(screen.getByRole('button', { name: 'Mesclar' }))
         await waitFor(() => expect(service.mergeCategories).toHaveBeenCalledWith('custom', 'market'))
     })

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { createRunService } from './services/runs'
-import type { RunService } from './workflow'
+import type { ExpenseInput, RunService } from './workflow'
 
 afterEach(() => vi.useRealTimers())
 
@@ -141,7 +141,20 @@ describe('form/run/results/history integration (AC-P0.3, P0.7 prototype)', () =>
     it('runs once, disables submission, completes, and expands history details', async () => {
         vi.useFakeTimers()
         const stub = createRunService(1200)
-        const service = { ...stub, startRun: vi.fn(stub.startRun) }
+        let submittedInput: ExpenseInput | null = null
+        const service: RunService = {
+            ...stub,
+            startRun: vi.fn(async input => {
+                submittedInput = { ...input }
+                return stub.startRun(input)
+            }),
+            getRunStatus: async runId => {
+                const status = await stub.getRunStatus(runId)
+                return status.status === 'done' && submittedInput
+                    ? { ...status, result: { ...status.result, input: { ...submittedInput } } }
+                    : status
+            },
+        }
         render(<App service={service} />)
         fill()
         const submit = screen.getByRole('button', { name: 'Executar' })

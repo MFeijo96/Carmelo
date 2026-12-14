@@ -426,6 +426,7 @@ After QA (and preferably security), invoke `@devops.eng`:
 Contributions are welcome!  
 - Open an issue for bugs/feature ideas/improvements.
 - Submit pull requests with extended templates, new agent personas, or bug fixes.
+- The Telegram Copilot bot runs the checks it recognizes from project manifests; after they pass, it presents the diff for explicit approval before committing, pushing, and opening a PR. It never merges PRs.
 - Help evolve the knowledge base and documentation for greater adoption.
 - When modifying `.cursor/` or `project-context/`, run `python scripts/update_bundle.py` to refresh both Cursor and Claude Code bundles before publishing.
 
