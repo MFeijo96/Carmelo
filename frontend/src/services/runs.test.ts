@@ -101,6 +101,7 @@ describe('API run service', () => {
         const service = createApiRunService('http://api.test')
 
         await expect(service.getCategories?.()).resolves.toEqual([
+            { id: 'category-alimentacao', label: 'Alimentação' },
             { id: 'category-mercado', label: 'Mercado' },
         ])
         const started = await service.startRun({ ...input, category })
